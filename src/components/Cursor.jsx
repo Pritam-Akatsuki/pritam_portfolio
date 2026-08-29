@@ -4,8 +4,11 @@ export default function Cursor() {
   const cursorRef = useRef(null);
   const followerRef = useRef(null);
   const [hovering, setHovering] = useState(false);
+  const [blobHovering, setBlobHovering] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     let fx = 0, fy = 0;
     let cx = 0, cy = 0;
     let rafId;
@@ -30,10 +33,14 @@ export default function Cursor() {
     };
 
     const onEnter = (e) => {
-      if (e.target.matches('a, button, [data-hover]')) setHovering(true);
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest('[data-cursor-blob]')) setBlobHovering(true);
+      else if (e.target.closest('a, button, [data-hover]')) setHovering(true);
     };
     const onLeave = (e) => {
-      if (e.target.matches('a, button, [data-hover]')) setHovering(false);
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest('[data-cursor-blob]')) setBlobHovering(false);
+      else if (e.target.closest('a, button, [data-hover]')) setHovering(false);
     };
 
     window.addEventListener('mousemove', move);
@@ -51,8 +58,8 @@ export default function Cursor() {
 
   return (
     <>
-      <div className={`cursor ${hovering ? 'hover' : ''}`} ref={cursorRef} />
-      <div className={`cursor-follower ${hovering ? 'hover' : ''}`} ref={followerRef} />
+      <div className={`cursor ${hovering ? 'hover' : ''} ${blobHovering ? 'blob-active' : ''}`} ref={cursorRef} />
+      <div className={`cursor-follower ${hovering ? 'hover' : ''} ${blobHovering ? 'blob' : ''}`} ref={followerRef} />
     </>
   );
 }

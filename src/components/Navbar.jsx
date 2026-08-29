@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ThemeToggle from './layout/ThemeToggle';
+import ScrollProgressBar from './ui/ScrollProgressBar';
 
-const links = ['About', 'Skills', 'Experience', 'Projects'];
+const links = ['About', 'Skills', 'Experience', 'Projects', 'Contact'];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -67,6 +69,8 @@ export default function Navbar() {
         boxSizing: 'border-box',
       }}
     >
+      <ScrollProgressBar />
+
       {/* Logo — uses favicon image, falls back to PL initials */}
       <a
         href="#hero"
@@ -78,10 +82,11 @@ export default function Navbar() {
         }}
       >
         <img
-          src="public/favicon.png"
+          src={`${import.meta.env.BASE_URL}favicon.png`}
           alt="PL"
           width="35"
           height="35"
+          decoding="async"
           onError={e => {
             // If favicon fails to load, show initials fallback
             e.currentTarget.style.display = 'none';
@@ -102,55 +107,59 @@ export default function Navbar() {
         <span>Portfolio</span>
       </a>
 
-      {/* Desktop nav */}
-      <ul style={{
-        display: 'flex', gap: '4px', listStyle: 'none',
-        alignItems: 'center', margin: 0, padding: 0,
-      }} className="nav-desktop">
-        {links.map(link => {
-          const isActive = active === link.toLowerCase();
-          return (
-            <li key={link}>
-              <a
-                href={`#${link.toLowerCase()}`}
-                onClick={() => handleNavClick(link)}
-                style={{
-                  fontFamily: 'Inter', fontWeight: 600, fontSize: '0.82rem',
-                  letterSpacing: '0.08em', textTransform: 'uppercase',
-                  color: isActive ? 'var(--yellow)' : 'var(--gray)',
-                  transition: 'color 0.2s, background 0.2s',
-                  padding: '8px 16px', borderRadius: '8px',
-                  background: isActive ? 'rgba(255,214,0,0.08)' : 'transparent',
-                  display: 'block', textDecoration: 'none',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.color = 'var(--white)'; }}
-                onMouseLeave={e => { e.currentTarget.style.color = isActive ? 'var(--yellow)' : 'var(--gray)'; }}
-              >
-                {link}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Right side: desktop nav + theme toggle + hamburger */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+        <ul style={{
+          display: 'flex', gap: '4px', listStyle: 'none',
+          alignItems: 'center', margin: 0, padding: 0,
+        }} className="nav-desktop">
+          {links.map(link => {
+            const isActive = active === link.toLowerCase();
+            return (
+              <li key={link}>
+                <a
+                  href={`#${link.toLowerCase()}`}
+                  onClick={() => handleNavClick(link)}
+                  style={{
+                    fontFamily: 'Inter', fontWeight: 600, fontSize: '0.82rem',
+                    letterSpacing: '0.08em', textTransform: 'uppercase',
+                    color: isActive ? 'var(--yellow)' : 'var(--gray)',
+                    transition: 'color 0.2s, background 0.2s',
+                    padding: '8px 16px', borderRadius: '8px',
+                    background: isActive ? 'rgba(255,214,0,0.08)' : 'transparent',
+                    display: 'block', textDecoration: 'none',
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.color = 'var(--white)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = isActive ? 'var(--yellow)' : 'var(--gray)'; }}
+                >
+                  {link}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
 
-      {/* Hamburger button */}
-      <button
-        onClick={() => setOpen(!open)}
-        className="nav-hamburger"
-        style={{
-          display: 'none',
-          background: 'none',
-          border: '1.5px solid var(--border-yellow)',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          color: 'var(--white)',
-          padding: '5px 10px',
-          fontSize: '1rem',
-          lineHeight: 1,
-        }}
-      >
-        {open ? '✕' : '☰'}
-      </button>
+        <ThemeToggle />
+
+        {/* Hamburger button */}
+        <button
+          onClick={() => setOpen(!open)}
+          className="nav-hamburger"
+          style={{
+            display: 'none',
+            background: 'none',
+            border: '1.5px solid var(--border-yellow)',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            color: 'var(--white)',
+            padding: '5px 10px',
+            fontSize: '1rem',
+            lineHeight: 1,
+          }}
+        >
+          {open ? '✕' : '☰'}
+        </button>
+      </div>
 
       {/* Mobile menu */}
       <AnimatePresence>

@@ -1,52 +1,169 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { skills } from '../data/data';
+import SkillMeter from './ui/SkillMeter';
+import useReducedMotion from '../hooks/useReducedMotion';
 
 const categories = ['Frontend', 'eCommerce', 'Backend', 'Tools'];
+const N = categories.length;
 
-export default function Skills() {
-  const [activeTab, setActiveTab] = useState('Frontend');
+function SkillsPinned() {
+  const wrapperRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: wrapperRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const idx = Math.min(N - 1, Math.max(0, Math.floor(v * N)));
+    setActiveIndex(idx);
+  });
+
+  return (
+    <>
+    <section
+      id="skills"
+      ref={wrapperRef}
+      style={{ height: `${N * 100}dvh`, position: 'relative', padding: 0 }}
+    >
+      <div style={{
+        position: 'sticky', top: 0, height: '100dvh',
+        overflow: 'hidden', display: 'flex', flexDirection: 'column',
+        justifyContent: 'center',
+      }}>
+        <div className="container" style={{ width: '100%' }}>
+
+          <div style={{ marginBottom: '40px' }}>
+            <span className="section-label">What I Know</span>
+            <h2 className="section-title" style={{ marginBottom: '14px' }}>
+              Tech <span className="highlight">Stack</span>
+            </h2>
+
+            {/* Stepper */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <span style={{
+                fontFamily: 'Inter', fontWeight: 800, fontSize: '0.95rem',
+                color: 'var(--yellow)',
+              }}>
+                {String(activeIndex + 1).padStart(2, '0')}
+              </span>
+              <span style={{ color: 'var(--gray)', fontSize: '0.85rem' }}>
+                / {String(N).padStart(2, '0')} — {categories[activeIndex]}
+              </span>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                {categories.map((c, i) => (
+                  <span key={c} style={{
+                    width: i === activeIndex ? '28px' : '8px',
+                    height: '4px', borderRadius: '100px',
+                    background: i === activeIndex ? 'var(--yellow)' : 'var(--border)',
+                    transition: 'width 0.3s ease, background 0.3s ease',
+                    display: 'inline-block',
+                  }} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Panels — only one category is ever mounted at a time, so text can never overlap */}
+          <div className="skills-panels" style={{ position: 'relative', minHeight: '240px' }}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={categories[activeIndex]}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -24 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+                style={{ position: 'absolute', inset: 0, willChange: 'transform, opacity' }}
+              >
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  columnGap: '48px',
+                }}>
+                  {skills.filter(s => s.category === categories[activeIndex]).map((skill, j) => (
+                    <SkillMeter key={skill.name} skill={skill} index={j} />
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 700px) {
+          #skills .container > div:nth-of-type(2) > div > div {
+            grid-template-columns: 1fr !important;
+          }
+          #skills .skills-panels {
+            min-height: 420px !important;
+          }
+        }
+      `}</style>
+    </section>
+
+    <div style={{ padding: '60px 0 40px', overflow: 'hidden', position: 'relative' }}>
+      <div style={{
+        display: 'flex', gap: '40px',
+        animation: 'marquee 20s linear infinite',
+        width: 'max-content',
+      }}>
+        {[...skills, ...skills].map((s, i) => (
+          <span key={i} style={{
+            fontFamily: 'Syne', fontWeight: 700, fontSize: '0.78rem',
+            letterSpacing: '0.15em', textTransform: 'uppercase',
+            color: 'var(--dark4)',
+            WebkitTextStroke: '1px var(--dark4)',
+            whiteSpace: 'nowrap',
+          }}>
+            {s.name} ✦
+          </span>
+        ))}
+      </div>
+      <style>{`
+        @keyframes marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+      `}</style>
+    </div>
+    </>
+  );
+}
+
+// Accessible, non-scroll-scrubbed fallback for prefers-reduced-motion: click-through tabs, no pinning.
+function SkillsStatic() {
+  const [activeTab, setActiveTab] = useState(categories[0]);
+  const filtered = skills.filter(s => s.category === activeTab);
 
   return (
     <section id="skills">
       <div className="container">
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          whileInView={{ y: 0, opacity: 1 }}
-          viewport={{ once: true }}
-          style={{ marginBottom: '60px' }}
-        >
+        <div style={{ marginBottom: '48px' }}>
           <span className="section-label">What I Know</span>
           <h2 className="section-title">
             Tech <span className="highlight">Stack</span>
           </h2>
-          <p style={{ color: 'var(--gray)', maxWidth: '480px', lineHeight: 1.8, fontSize: '0.95rem' }}>
-            Technologies I work with daily to build scalable web and mobile applications.
-          </p>
-        </motion.div>
+        </div>
 
-        {/* Tab bar */}
         <div style={{
-          display: 'flex', gap: '6px', marginBottom: '40px',
+          display: 'flex', gap: '6px', marginBottom: '36px',
           padding: '6px', borderRadius: '14px',
-          background: 'var(--dark3)',
-          border: '1px solid var(--border)',
-          width: 'fit-content',
-          flexWrap: 'wrap',
+          background: 'var(--dark3)', border: '1px solid var(--border)',
+          width: 'fit-content', flexWrap: 'wrap',
         }}>
           {categories.map(cat => (
             <button
               key={cat}
               onClick={() => setActiveTab(cat)}
-              data-hover="true"
               style={{
-                padding: '9px 22px', borderRadius: '10px',
-                border: 'none', cursor: 'none',
+                padding: '9px 22px', borderRadius: '10px', border: 'none',
                 fontFamily: 'Syne', fontWeight: 700, fontSize: '0.8rem',
-                letterSpacing: '0.06em',
                 background: activeTab === cat ? 'var(--yellow)' : 'transparent',
                 color: activeTab === cat ? 'var(--dark)' : 'var(--gray)',
-                transition: 'all 0.25s ease',
+                cursor: 'pointer',
               }}
             >
               {cat}
@@ -54,78 +171,36 @@ export default function Skills() {
           ))}
         </div>
 
-        {/* Skills grid */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25 }}
-            style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}
-          >
-            {skills.filter(s => s.category === activeTab).map((skill, i) => (
-              <motion.div
-                key={skill.name}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: i * 0.04 }}
-                whileHover={{ y: -5, scale: 1.04 }}
-                data-hover="true"
-                style={{
-                  padding: '14px 24px',
-                  borderRadius: '14px',
-                  background: 'var(--dark3)',
-                  border: `1px solid ${skill.color}30`,
-                  fontFamily: 'Syne', fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: skill.color,
-                  cursor: 'none',
-                  display: 'flex', alignItems: 'center', gap: '10px',
-                  transition: 'box-shadow 0.3s',
-                }}
-                onMouseEnter={e => e.currentTarget.style.boxShadow = `0 8px 28px ${skill.color}22`}
-                onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}
-              >
-                <span style={{
-                  width: '8px', height: '8px', borderRadius: '50%',
-                  background: skill.color, flexShrink: 0,
-                  boxShadow: `0 0 8px ${skill.color}`,
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: '48px',
+        }}>
+          {filtered.map(skill => (
+            <div key={skill.name} style={{ marginBottom: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: '0.92rem', color: 'var(--white)' }}>{skill.name}</span>
+                <span style={{ fontFamily: 'Inter', fontSize: '0.76rem', fontWeight: 700, color: skill.color }}>{skill.level}%</span>
+              </div>
+              <div style={{ height: '6px', borderRadius: '100px', background: 'var(--dark4)', overflow: 'hidden' }}>
+                <div style={{
+                  height: '100%', width: `${skill.level}%`, borderRadius: '100px',
+                  background: `linear-gradient(90deg, ${skill.color}, ${skill.color}99)`,
                 }} />
-                {skill.name}
-              </motion.div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Bottom marquee */}
-        <div style={{ marginTop: '70px', overflow: 'hidden', position: 'relative' }}>
-          <div style={{
-            display: 'flex', gap: '40px',
-            animation: 'marquee 20s linear infinite',
-            width: 'max-content',
-          }}>
-            {[...skills, ...skills].map((s, i) => (
-              <span key={i} style={{
-                fontFamily: 'Syne', fontWeight: 700, fontSize: '0.78rem',
-                letterSpacing: '0.15em', textTransform: 'uppercase',
-                color: 'var(--dark4)',
-                WebkitTextStroke: '1px var(--dark4)',
-                whiteSpace: 'nowrap',
-              }}>
-                {s.name} ✦
-              </span>
-            ))}
-          </div>
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
 
-      <style>{`
-        @keyframes marquee {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-      `}</style>
+        <style>{`
+          @media (max-width: 700px) {
+            #skills .container > div:nth-of-type(3) { grid-template-columns: 1fr !important; }
+          }
+        `}</style>
+      </div>
     </section>
   );
+}
+
+export default function Skills() {
+  const prefersReduced = useReducedMotion();
+  return prefersReduced ? <SkillsStatic /> : <SkillsPinned />;
 }

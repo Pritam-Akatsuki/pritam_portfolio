@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import 'tailwindcss';
 
 :root {
   --yellow: #FFD600;
@@ -17,10 +18,32 @@
   --gray-light: rgba(120, 120, 160, 0.3);
   --border: rgba(255, 255, 255, 0.06);
   --border-yellow: rgba(255, 214, 0, 0.2);
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --yellow: #C79400;
+  --yellow-soft: rgba(199, 148, 0, 0.1);
+  --orange: #E0620F;
+  --pink: #D6188C;
+  --cyan: #007A8C;
+  --green: #00A85C;
+  --dark: #FCFCFF;
+  --dark2: #F4F4FA;
+  --dark3: #ECECF5;
+  --dark4: #E0E0EE;
+  --white: #12121E;
+  --white-soft: rgba(18, 18, 30, 0.72);
+  --gray: #5C5C7A;
+  --gray-light: rgba(92, 92, 122, 0.25);
+  --border: rgba(18, 18, 30, 0.08);
+  --border-yellow: rgba(199, 148, 0, 0.25);
+
+  color-scheme: light;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Inter', sans-serif;
@@ -29,6 +52,20 @@ body {
   overflow-x: hidden;
   cursor: none;
   line-height: 1.6;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+html.lenis {
+  height: auto;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+html.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+html.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 h1, h2, h3, h4, h5 { font-family: 'Inter', sans-serif; }
@@ -53,12 +90,20 @@ a { text-decoration: none; color: inherit; }
   pointer-events: none;
   z-index: 9998;
   opacity: 0.6;
-  transition: left 0.12s ease, top 0.12s ease, width 0.2s, height 0.2s, border-color 0.2s;
+  transition: left 0.12s ease, top 0.12s ease, width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease, filter 0.25s ease;
 }
 .cursor.hover { width: 16px; height: 16px; }
 .cursor-follower.hover {
   width: 50px; height: 50px;
   border-color: rgba(255,214,0,0.5);
+}
+.cursor.blob-active { width: 8px; height: 8px; opacity: 0.6; }
+.cursor-follower.blob {
+  width: 96px; height: 96px;
+  border: none;
+  background: radial-gradient(circle, rgba(255,214,0,0.35) 0%, rgba(255,122,48,0.18) 55%, transparent 75%);
+  filter: blur(1px);
+  opacity: 1;
 }
 
 /* ── SCROLLBAR ────────────────────────────── */
@@ -180,6 +225,13 @@ body::before {
   .nav-hamburger { display: flex !important; }
   body { cursor: auto; }
   .cursor, .cursor-follower { display: none; }
+}
+
+/* ── MOTION PREFERENCE ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  body { cursor: auto; }
+  .cursor, .cursor-follower { display: none; }
+  html.lenis, html.lenis.lenis-smooth { scroll-behavior: auto; }
 }
 
 /* ── ANIMATIONS ───────────────────────────── */

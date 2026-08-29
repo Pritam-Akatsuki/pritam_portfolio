@@ -1,6 +1,9 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiInstagram } from 'react-icons/fi';
 import { personalInfo } from '../data/data';
+import useReducedMotion from '../hooks/useReducedMotion';
+import MagneticButton from './ui/MagneticButton';
 
 const socials = [
   { icon: <FiGithub size={18} />, link: personalInfo.github, label: 'GitHub' },
@@ -11,11 +14,34 @@ const socials = [
 const badges = ['Flutter', 'Angular', 'React', 'SAP Spartacus', '3+ Yrs Exp'];
 
 export default function Hero() {
+  const sectionRef = useRef(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // Content "releases" as the user scrolls past the hero: scales down, drifts up, fades.
+  const contentScale = useTransform(scrollYProgress, [0, 0.65], [1, 0.88]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+
+  // Background layers drift at different rates for parallax depth.
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const blob1Y = useTransform(scrollYProgress, [0, 1], [0, -180]);
+  const blob2Y = useTransform(scrollYProgress, [0, 1], [0, 110]);
+
+  // Badges peel off to the right and fade faster than the main content.
+  const badgesX = useTransform(scrollYProgress, [0, 0.45], [0, 260]);
+  const badgesOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+
   return (
     <section
+      ref={sectionRef}
       id="hero"
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
         position: 'relative',
@@ -24,29 +50,44 @@ export default function Hero() {
       }}
     >
       {/* Grid */}
-      <div style={{
+      <motion.div style={{
         position: 'absolute', inset: 0,
         backgroundImage:
           'linear-gradient(rgba(255,214,0,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,214,0,0.025) 1px, transparent 1px)',
         backgroundSize: '70px 70px',
         pointerEvents: 'none',
+        y: prefersReduced ? 0 : gridY,
+        willChange: 'transform',
       }} />
 
       {/* Gradient blobs */}
-      <div style={{
+      <motion.div style={{
         position: 'absolute', width: '800px', height: '800px',
         borderRadius: '50%', top: '-200px', right: '-300px',
         background: 'radial-gradient(circle, rgba(255,214,0,0.07) 0%, transparent 65%)',
         pointerEvents: 'none',
+        y: prefersReduced ? 0 : blob1Y,
+        willChange: 'transform',
       }} />
-      <div style={{
+      <motion.div style={{
         position: 'absolute', width: '500px', height: '500px',
         borderRadius: '50%', bottom: '-100px', left: '-200px',
         background: 'radial-gradient(circle, rgba(0,229,255,0.05) 0%, transparent 65%)',
         pointerEvents: 'none',
+        y: prefersReduced ? 0 : blob2Y,
+        willChange: 'transform',
       }} />
 
-      <div className="container">
+      <motion.div
+        className="container"
+        style={{
+          scale: prefersReduced ? 1 : contentScale,
+          y: prefersReduced ? 0 : contentY,
+          opacity: prefersReduced ? 1 : contentOpacity,
+          willChange: 'transform, opacity',
+          transformOrigin: 'left center',
+        }}
+      >
         <div style={{ maxWidth: '820px' }}>
 
           {/* Availability pill */}
@@ -135,8 +176,8 @@ export default function Hero() {
             transition={{ delay: 0.65 }}
             style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '52px' }}
           >
-            <a href="#projects" className="btn btn-primary">View My Work →</a>
-            <a href="#experience" className="btn btn-outline">My Experience</a>
+            <MagneticButton href="#projects" className="btn btn-primary">View My Work →</MagneticButton>
+            <MagneticButton href="#experience" className="btn btn-outline">My Experience</MagneticButton>
           </motion.div>
 
           {/* Socials */}
@@ -172,9 +213,9 @@ export default function Hero() {
             ))}
           </motion.div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Tech badges - floating right */}
+      {/* Tech badges - floating right, peel off on scroll */}
       <motion.div
         initial={{ opacity: 0, x: 60 }}
         animate={{ opacity: 1, x: 0 }}
@@ -187,39 +228,34 @@ export default function Hero() {
         }}
         className="hero-badges"
       >
-        {badges.map((b, i) => (
-          <motion.div
-            key={b}
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 3 + i * 0.5, repeat: Infinity, delay: i * 0.3 }}
-            style={{
-              padding: '10px 20px', borderRadius: '100px',
-              background: 'var(--dark3)',
-              border: '1px solid var(--border)',
-              fontFamily: 'Syne', fontWeight: 700, fontSize: '0.82rem',
-              color: 'var(--white-soft)',
-              backdropFilter: 'blur(10px)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {b}
-          </motion.div>
-        ))}
+        <motion.div
+          style={{
+            display: 'flex', flexDirection: 'column', gap: '12px',
+            x: prefersReduced ? 0 : badgesX,
+            opacity: prefersReduced ? 1 : badgesOpacity,
+            willChange: 'transform, opacity',
+          }}
+        >
+          {badges.map((b, i) => (
+            <motion.div
+              key={b}
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 3 + i * 0.5, repeat: Infinity, delay: i * 0.3 }}
+              style={{
+                padding: '10px 20px', borderRadius: '100px',
+                background: 'var(--dark3)',
+                border: '1px solid var(--border)',
+                fontFamily: 'Syne', fontWeight: 700, fontSize: '0.82rem',
+                color: 'var(--white-soft)',
+                backdropFilter: 'blur(10px)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {b}
+            </motion.div>
+          ))}
+        </motion.div>
       </motion.div>
-
-      {/* Scroll indicator */}
-      {/* <motion.div
-        animate={{ y: [0, 8, 0] }}
-        transition={{ repeat: Infinity, duration: 2.5 }}
-        style={{
-          position: 'absolute', bottom: '40px', left: '50%', transform: 'translateX(-50%)',
-          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
-          color: 'var(--gray)', fontSize: '0.65rem', letterSpacing: '0.25em', textTransform: 'uppercase',
-        }}
-      >
-        <span>Scroll</span>
-        <div style={{ width: '1px', height: '40px', background: 'linear-gradient(to bottom, var(--gray), transparent)' }} />
-      </motion.div> */}
 
       <style>{`
         @media (max-width: 1100px) {
