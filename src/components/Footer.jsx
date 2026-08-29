@@ -132,7 +132,7 @@ export default function Footer() {
           color: 'var(--gray)', fontSize: '0.78rem',
           textAlign: 'center', margin: 0, lineHeight: 1.6,
         }}>
-          © 2023 All rights reserved · Designed with ♥️ by 2FT Wizards [Er. Lambade Pritam] v7.0
+          © 2023 All rights reserved · Designed with ♥️ by 2FT Wizards [Er. Lambade Pritam] v8.0
         </p>
 
       </div>
