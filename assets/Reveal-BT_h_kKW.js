@@ -1,0 +1,1 @@
+import{c as e}from"./data-DeJ_f_Eq.js";import{p as t}from"./index-Cu1tEFAO.js";var n=e();function r({as:e=`div`,delay:r=0,children:i,...a}){let o=t[e];return(0,n.jsx)(o,{initial:{opacity:0,y:18},whileInView:{opacity:1,y:0},viewport:{once:!0,margin:`0px 0px -10% 0px`},transition:{duration:.6,delay:r,ease:[.2,.7,.2,1]},...a,children:i})}export{r as t};
