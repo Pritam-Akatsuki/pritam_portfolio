@@ -15,6 +15,8 @@ export default function useLenis() {
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      // Smooth-scroll in-page #links, clearing the fixed navbar.
+      anchors: { offset: -80 },
     });
     lenisRef.current = lenis;
     lenisInstance.current = lenis;

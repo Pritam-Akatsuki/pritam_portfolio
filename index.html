@@ -2,10 +2,42 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pritam's Portfolio</title>
+    <title>Pritam Lambade · Flutter Developer</title>
+    <meta
+      name="description"
+      content="Pritam Lambade is a Flutter developer from Ratnagiri, India, building cross-platform Android and iOS apps, with a background in Angular and SAP Spartacus eCommerce."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pritam Lambade · Flutter Developer" />
+    <meta
+      property="og:description"
+      content="Cross-platform Flutter apps for Android and iOS: job search, employee benefits, food delivery and CRM."
+    />
+    <meta property="og:url" content="https://pritam-akatsuki.github.io/pritam_portfolio/" />
+    <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F0F12" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Apply the saved / system theme before first paint to avoid a flash. -->
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

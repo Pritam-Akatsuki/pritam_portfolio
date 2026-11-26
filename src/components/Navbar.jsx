@@ -1,214 +1,139 @@
-import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FiMenu, FiX, FiDownload } from 'react-icons/fi';
 import ThemeToggle from './layout/ThemeToggle';
-import ScrollProgressBar from './ui/ScrollProgressBar';
+import { personalInfo } from '../data/data';
 
-const links = ['About', 'Skills', 'Experience', 'Projects', 'Contact'];
+const links = [
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+];
+
+function useActiveSection(ids) {
+  const [active, setActive] = useState(null);
+  useEffect(() => {
+    const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('about');
-  const ticking = useRef(false);
+  const [ids] = useState(() => links.map(l => l.id));
+  const active = useActiveSection(ids);
+  const menuBtnRef = useRef(null);
+  const menuRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      if (ticking.current) return;
-      ticking.current = true;
-      requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 60);
-
-        // Find the section whose top is closest to (but not past) 140px from top
-        const sections = links
-          .map(l => document.getElementById(l.toLowerCase()))
-          .filter(Boolean);
-
-        let current = null;
-        for (let i = sections.length - 1; i >= 0; i--) {
-          const rect = sections[i].getBoundingClientRect();
-          if (rect.top <= 140) {
-            current = sections[i];
-            break;
-          }
-        }
-
-        // If scrolled near top, fallback to first section
-        if (!current && window.scrollY < 100) {
-          current = document.getElementById('hero') || sections[0];
-        }
-
-        if (current) setActive(current.id);
-        ticking.current = false;
-      });
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    // Run once on mount to set initial active
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleNavClick = (linkName) => {
-    setActive(linkName.toLowerCase());
-    setOpen(false);
-  };
+  // Mobile menu: close on Esc, keep focus inside while open, return focus after.
+  useEffect(() => {
+    if (!open) return;
+    const btn = menuBtnRef.current;
+    const first = menuRef.current?.querySelector('a, button');
+    first?.focus();
+
+    const onKey = e => {
+      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Tab' || !menuRef.current) return;
+      const items = [btn, ...menuRef.current.querySelectorAll('a, button')];
+      const i = items.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
+    };
+    const onResize = () => { if (window.innerWidth > 860) setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      btn?.focus();
+    };
+  }, [open]);
 
   return (
-    <motion.nav
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-        padding: scrolled ? '14px clamp(20px, 4vw, 48px)' : '22px clamp(20px, 4vw, 48px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        transition: 'all 0.4s ease',
-        background: scrolled ? 'rgba(8,8,16,0.88)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(24px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,214,0,0.08)' : 'none',
-        boxSizing: 'border-box',
-      }}
-    >
-      <ScrollProgressBar />
+    <>
+      <header className={`nav ${scrolled || open ? 'is-scrolled' : ''}`}>
+        <div className="container nav-inner">
+          <a href="#top" className="brand" aria-label="Pritam Lambade, back to top">
+            <img className="brand-mark" src={personalInfo.photo} alt="" width="34" height="34" />
+            <span>Pritam Lambade</span>
+          </a>
 
-      {/* Logo — uses favicon image, falls back to PL initials */}
-      <a
-        href="#hero"
-        style={{
-          display: 'flex', alignItems: 'center', gap: '10px',
-          fontFamily: 'Inter', fontWeight: 800,
-          fontSize: 'clamp(0.95rem, 2vw, 1.2rem)',
-          textDecoration: 'none', color: 'var(--white)',
-        }}
-      >
-        <img
-          src={`${import.meta.env.BASE_URL}favicon.png`}
-          alt="PL"
-          width="35"
-          height="35"
-          decoding="async"
-          onError={e => {
-            // If favicon fails to load, show initials fallback
-            e.currentTarget.style.display = 'none';
-            e.currentTarget.nextSibling.style.display = 'flex';
-          }}
-          style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 ,borderColor: 'var(--yellow)', border: '1.5px solid' }}
-        />
-        {/* Fallback initials — hidden by default */}
-        <span style={{
-          display: 'none',
-          width: '35px', height: '35px', borderRadius: '10px',
-          background: 'var(--yellow)', color: 'var(--dark)',
-          alignItems: 'center', justifyContent: 'center',
-          fontSize: '0.85rem', fontWeight: 900, flexShrink: 0,
-        }}>
-          PL
-        </span>
-        <span>Portfolio</span>
-      </a>
+          <nav aria-label="Primary">
+            <ul className="nav-links">
+              {links.map(l => (
+                <li key={l.id}>
+                  <a href={`#${l.id}`} className="nav-link" aria-current={active === l.id ? 'true' : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-      {/* Right side: desktop nav + theme toggle + hamburger */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-        <ul style={{
-          display: 'flex', gap: '4px', listStyle: 'none',
-          alignItems: 'center', margin: 0, padding: 0,
-        }} className="nav-desktop">
-          {links.map(link => {
-            const isActive = active === link.toLowerCase();
-            return (
-              <li key={link}>
-                <a
-                  href={`#${link.toLowerCase()}`}
-                  onClick={() => handleNavClick(link)}
-                  style={{
-                    fontFamily: 'Inter', fontWeight: 600, fontSize: '0.82rem',
-                    letterSpacing: '0.08em', textTransform: 'uppercase',
-                    color: isActive ? 'var(--yellow)' : 'var(--gray)',
-                    transition: 'color 0.2s, background 0.2s',
-                    padding: '8px 16px', borderRadius: '8px',
-                    background: isActive ? 'rgba(255,214,0,0.08)' : 'transparent',
-                    display: 'block', textDecoration: 'none',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.color = 'var(--white)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = isActive ? 'var(--yellow)' : 'var(--gray)'; }}
-                >
-                  {link}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+          <div className="nav-actions">
+            <ThemeToggle />
+            <a href={personalInfo.resume} className="btn btn-primary btn-sm nav-resume" download>
+              Résumé <FiDownload aria-hidden="true" />
+            </a>
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className="icon-btn nav-menu-btn"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen(o => !o)}
+            >
+              {open ? <FiX size={18} /> : <FiMenu size={18} />}
+            </button>
+          </div>
+        </div>
+      </header>
 
-        <ThemeToggle />
-
-        {/* Hamburger button */}
-        <button
-          onClick={() => setOpen(!open)}
-          className="nav-hamburger"
-          style={{
-            display: 'none',
-            background: 'none',
-            border: '1.5px solid var(--border-yellow)',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            color: 'var(--white)',
-            padding: '5px 10px',
-            fontSize: '1rem',
-            lineHeight: 1,
-          }}
-        >
-          {open ? '✕' : '☰'}
-        </button>
-      </div>
-
-      {/* Mobile menu */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            id="mobile-menu"
+            ref={menuRef}
+            className="mobile-menu"
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            style={{
-              position: 'fixed', top: '62px', left: 0, right: 0,
-              background: 'rgba(14,14,26,0.97)',
-              backdropFilter: 'blur(20px)',
-              padding: '20px 24px',
-              borderBottom: '1px solid var(--border-yellow)',
-              display: 'flex', flexDirection: 'column', gap: '4px',
-            }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
           >
-            {links.map(link => {
-              const isActive = active === link.toLowerCase();
-              return (
-                <a
-                  key={link}
-                  href={`#${link.toLowerCase()}`}
-                  onClick={() => handleNavClick(link)}
-                  style={{
-                    fontFamily: 'Syne', fontWeight: 700,
-                    fontSize: '1rem',
-                    color: isActive ? 'var(--yellow)' : 'var(--white)',
-                    padding: '12px 4px',
-                    borderBottom: '1px solid var(--border)',
-                    textDecoration: 'none',
-                    display: 'block',
-                    transition: 'color 0.2s',
-                  }}
-                >
-                  {link}
+            <nav aria-label="Mobile">
+              {links.map(l => (
+                <a key={l.id} href={`#${l.id}`} className="nav-link" onClick={() => setOpen(false)}>
+                  {l.label}
                 </a>
-              );
-            })}
+              ))}
+            </nav>
+            <a href={personalInfo.resume} className="btn btn-primary" download onClick={() => setOpen(false)}>
+              Download résumé <FiDownload aria-hidden="true" />
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .nav-desktop { display: none !important; }
-          .nav-hamburger { display: block !important; }
-        }
-      `}</style>
-    </motion.nav>
+    </>
   );
 }

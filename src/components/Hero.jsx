@@ -1,267 +1,133 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { FiGithub, FiLinkedin, FiInstagram } from 'react-icons/fi';
-import { personalInfo } from '../data/data';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FiArrowDown, FiDownload, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
+import { personalInfo, stats } from '../data/data';
 import useReducedMotion from '../hooks/useReducedMotion';
-import MagneticButton from './ui/MagneticButton';
+import Phone from './illustrations/Phone';
+import { JobsScreen, PerksScreen, FoodScreen, CrmScreen, TurfScreen } from './illustrations/screens';
 
-const socials = [
-  { icon: <FiGithub size={18} />, link: personalInfo.github, label: 'GitHub' },
-  { icon: <FiLinkedin size={18} />, link: personalInfo.linkedin, label: 'LinkedIn' },
-  { icon: <FiInstagram size={18} />, link: personalInfo.instagram, label: 'Instagram' },
+const slides = [
+  { key: 'jobs', name: 'Alpha Jobs', Screen: JobsScreen },
+  { key: 'perks', name: 'Perks & More', Screen: PerksScreen },
+  { key: 'food', name: 'SUCO', Screen: FoodScreen },
+  { key: 'crm', name: 'Recally', Screen: CrmScreen },
+  { key: 'turf', name: 'TurfBuddie', Screen: TurfScreen },
 ];
 
-const badges = ['Flutter', 'Angular', 'React', 'SAP Spartacus', '3+ Yrs Exp'];
+function HeroPhone() {
+  const reduced = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-export default function Hero() {
-  const sectionRef = useRef(null);
-  const prefersReduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced || paused) return;
+    const id = setInterval(() => setI(v => (v + 1) % slides.length), 3600);
+    return () => clearInterval(id);
+  }, [reduced, paused]);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-
-  // Content "releases" as the user scrolls past the hero: scales down, drifts up, fades.
-  const contentScale = useTransform(scrollYProgress, [0, 0.65], [1, 0.88]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -90]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
-
-  // Background layers drift at different rates for parallax depth.
-  const gridY = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const blob1Y = useTransform(scrollYProgress, [0, 1], [0, -180]);
-  const blob2Y = useTransform(scrollYProgress, [0, 1], [0, 110]);
-
-  // Badges peel off to the right and fade faster than the main content.
-  const badgesX = useTransform(scrollYProgress, [0, 0.45], [0, 260]);
-  const badgesOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+  // The caption follows the screen that's actually visible, which lags `i`
+  // while the outgoing screen animates away.
+  const [shown, setShown] = useState(0);
+  const { Screen, key } = slides[i];
+  const { name } = slides[shown];
 
   return (
-    <section
-      ref={sectionRef}
-      id="hero"
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        alignItems: 'center',
-        position: 'relative',
-        overflow: 'hidden',
-        paddingTop: '100px',
-      }}
+    <div
+      className="hero-art"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
-      {/* Grid */}
-      <motion.div style={{
-        position: 'absolute', inset: 0,
-        backgroundImage:
-          'linear-gradient(rgba(255,214,0,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,214,0,0.025) 1px, transparent 1px)',
-        backgroundSize: '70px 70px',
-        pointerEvents: 'none',
-        y: prefersReduced ? 0 : gridY,
-        willChange: 'transform',
-      }} />
-
-      {/* Gradient blobs */}
-      <motion.div style={{
-        position: 'absolute', width: '800px', height: '800px',
-        borderRadius: '50%', top: '-200px', right: '-300px',
-        background: 'radial-gradient(circle, rgba(255,214,0,0.07) 0%, transparent 65%)',
-        pointerEvents: 'none',
-        y: prefersReduced ? 0 : blob1Y,
-        willChange: 'transform',
-      }} />
-      <motion.div style={{
-        position: 'absolute', width: '500px', height: '500px',
-        borderRadius: '50%', bottom: '-100px', left: '-200px',
-        background: 'radial-gradient(circle, rgba(0,229,255,0.05) 0%, transparent 65%)',
-        pointerEvents: 'none',
-        y: prefersReduced ? 0 : blob2Y,
-        willChange: 'transform',
-      }} />
-
       <motion.div
-        className="container"
-        style={{
-          scale: prefersReduced ? 1 : contentScale,
-          y: prefersReduced ? 0 : contentY,
-          opacity: prefersReduced ? 1 : contentOpacity,
-          willChange: 'transform, opacity',
-          transformOrigin: 'left center',
-        }}
+        initial={{ opacity: 0, y: 24, rotate: 0 }}
+        animate={{ opacity: 1, y: 0, rotate: 2 }}
+        transition={{ duration: 0.8, delay: 0.2, ease: [0.2, 0.7, 0.2, 1] }}
+        style={{ position: 'relative' }}
       >
-        <div style={{ maxWidth: '820px' }}>
-
-          {/* Availability pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            style={{ marginBottom: '32px' }}
-          >
-            <span style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px',
-              padding: '8px 18px', borderRadius: '100px',
-              border: '1px solid rgba(0,255,135,0.25)',
-              background: 'rgba(0,255,135,0.04)',
-              color: 'var(--green)', fontSize: '0.78rem', fontFamily: 'Syne', fontWeight: 700,
-              letterSpacing: '0.06em',
-            }}>
-              <span style={{
-                width: '7px', height: '7px', borderRadius: '50%',
-                background: 'var(--green)',
-                animation: 'pulse-glow 2s infinite',
-                color: 'var(--green)',
-              }} />
-              Available for opportunities
-            </span>
-          </motion.div>
-
-          {/* Name */}
-          <motion.p
-            initial={{ x: -30, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            style={{
-              fontFamily: 'Syne', color: 'var(--yellow)',
-              letterSpacing: '0.3em', fontSize: '0.78rem',
-              textTransform: 'uppercase', marginBottom: '16px',
-              display: 'flex', alignItems: 'center', gap: '10px',
-            }}
-          >
-            <span style={{ width: '28px', height: '1px', background: 'var(--yellow)', display: 'inline-block' }} />
-            Hey, I'm
-          </motion.p>
-
-          <motion.h1
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.3, duration: 0.7 }}
-            style={{
-              fontSize: 'clamp(3.0rem, 8vw, 6.5rem)',
-              fontWeight: 800, lineHeight: 0.95,
-              marginBottom: '20px', letterSpacing: '-0.03em',
-            }}
-          >
-            Pritam
-            <span className="highlight"> Lambade</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.45 }}
-            style={{
-              fontFamily: 'Syne', fontSize: 'clamp(1rem, 2.2vw, 1.35rem)',
-              color: 'var(--gray)', marginBottom: '28px', letterSpacing: '0.02em',
-            }}
-          >
-            {personalInfo.title} · {personalInfo.tagline}
-          </motion.p>
-
-          <motion.p
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.55 }}
-            style={{
-              maxWidth: '800px', color: 'var(--white-soft)',
-              lineHeight: 1.85, fontSize: '1rem', marginBottom: '42px',
-            }}
-          >
-            {personalInfo.about}
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.65 }}
-            style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '52px' }}
-          >
-            <MagneticButton href="#projects" className="btn btn-primary">View My Work →</MagneticButton>
-            <MagneticButton href="#experience" className="btn btn-outline">My Experience</MagneticButton>
-          </motion.div>
-
-          {/* Socials */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}
-          >
-            {socials.map((s, i) => (
-              <a key={i} href={s.link} target="_blank" rel="noreferrer"
-                data-hover="true"
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                  padding: '9px 18px', borderRadius: '100px',
-                  border: '1px solid var(--border)',
-                  color: 'var(--gray)', fontSize: '0.8rem', fontFamily: 'Syne', fontWeight: 600,
-                  transition: 'all 0.25s ease',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'var(--border-yellow)';
-                  e.currentTarget.style.color = 'var(--yellow)';
-                  e.currentTarget.style.background = 'rgba(255,214,0,0.05)';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--border)';
-                  e.currentTarget.style.color = 'var(--gray)';
-                  e.currentTarget.style.background = 'transparent';
-                }}
-              >
-                {s.icon} {s.label}
-              </a>
-            ))}
-          </motion.div>
-        </div>
-      </motion.div>
-
-      {/* Tech badges - floating right, peel off on scroll */}
-      <motion.div
-        initial={{ opacity: 0, x: 60 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.9, duration: 0.8 }}
-        style={{
-          position: 'absolute', right: '80px', top: '50%',
-          transform: 'translateY(-50%)',
-          display: 'flex', flexDirection: 'column', gap: '12px',
-          pointerEvents: 'none',
-        }}
-        className="hero-badges"
-      >
-        <motion.div
-          style={{
-            display: 'flex', flexDirection: 'column', gap: '12px',
-            x: prefersReduced ? 0 : badgesX,
-            opacity: prefersReduced ? 1 : badgesOpacity,
-            willChange: 'transform, opacity',
-          }}
-        >
-          {badges.map((b, i) => (
+        <Phone label="Illustrations of apps Pritam has built: Alpha Jobs, Perks & More, SUCO, Recally and TurfBuddie">
+          <AnimatePresence mode="wait" initial={false} onExitComplete={() => setShown(i)}>
             <motion.div
-              key={b}
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 3 + i * 0.5, repeat: Infinity, delay: i * 0.3 }}
-              style={{
-                padding: '10px 20px', borderRadius: '100px',
-                background: 'var(--dark3)',
-                border: '1px solid var(--border)',
-                fontFamily: 'Syne', fontWeight: 700, fontSize: '0.82rem',
-                color: 'var(--white-soft)',
-                backdropFilter: 'blur(10px)',
-                whiteSpace: 'nowrap',
-              }}
+              key={key}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.35 }}
+              style={{ position: 'absolute', inset: 0 }}
             >
-              {b}
+              <Screen />
             </motion.div>
-          ))}
-        </motion.div>
+          </AnimatePresence>
+        </Phone>
       </motion.div>
+      <span className="hero-art-caption" aria-live="off">{name}: illustration</span>
+    </div>
+  );
+}
 
-      <style>{`
-        @media (max-width: 1100px) {
-          .hero-badges { display: none !important; }
-        }
-      `}</style>
+export default function Hero() {
+  return (
+    <section id="top" className="hero" aria-labelledby="hero-title">
+      <div className="container">
+        <div className="hero-grid">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+          >
+            <p className="status">
+              <span className="status-dot" aria-hidden="true" />
+              <span>
+                Currently <strong>{personalInfo.current.role}</strong> at <strong>{personalInfo.current.company}</strong>
+              </span>
+            </p>
+
+            <h1 id="hero-title" className="hero-title">
+              I build Flutter apps <span className="soft">people enjoy using,</span>{' '}
+              <span className="mark">and ship them.</span>
+            </h1>
+
+            <p className="hero-sub">
+              I&apos;m Pritam, a Flutter developer from {personalInfo.location.split(',')[0]}, India. For 3+ years I&apos;ve
+              taken Android and iOS apps from the first screen to the Play Store and App Store. Before mobile, I built Angular
+              and SAP Spartacus storefronts.
+            </p>
+
+            <div className="hero-ctas">
+              <a href="#work" className="btn btn-primary">
+                See my work <FiArrowDown aria-hidden="true" />
+              </a>
+              <a href={personalInfo.resume} className="btn btn-ghost" download>
+                Download résumé <FiDownload aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="hero-social">
+              <a className="icon-btn" href={personalInfo.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+                <FiGithub size={17} />
+              </a>
+              <a className="icon-btn" href={personalInfo.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                <FiLinkedin size={17} />
+              </a>
+              <a className="icon-btn" href={`mailto:${personalInfo.email}`} aria-label="Email">
+                <FiMail size={17} />
+              </a>
+            </div>
+          </motion.div>
+
+          <HeroPhone />
+        </div>
+
+        <dl className="stats">
+          {stats.map(s => (
+            <div className="stat" key={s.label}>
+              <dt className="sr-only">{s.label}</dt>
+              <dd>
+                <div className="stat-value">{s.value}</div>
+                <div className="stat-label" aria-hidden="true">{s.label}</div>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }
